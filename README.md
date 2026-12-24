@@ -181,9 +181,9 @@ pipeline.
 The authors designed the analyses, developed the code and are responsible for it.
 To avoid releasing participant data, the scripts were re-edited with Claude
 (Anthropic) before release to remove participant identifiers, participant-level
-filenames and local paths. Claude was also used for coding assistance.
-Identifiers and paths are read from private local settings or replaced with
-examples. The authors reviewed the de-identified code before its initial release.
+filenames and local paths. Claude and Codex (OpenAI) were also used for coding
+assistance. Identifiers and paths are read from private local settings or
+replaced with examples. The authors reviewed the de-identified code before its initial release.
 
 The released analysis scripts were rerun from the exported spectra, and their
 output matches the results used in the manuscript.
