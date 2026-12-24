@@ -10,8 +10,9 @@ config, deterministic seeds, version stamping, QC and logging.
 
 - MATLAB R2020a or newer
 - [EEGLAB](https://sccn.ucsd.edu/eeglab/) (2021+), installed and on the MATLAB path
-- EEGLAB plugins: `clean_rawdata`, `ICLabel`, `firfilt`; `Picard` optional
-  (falls back to `runica`)
+- EEGLAB plugins: `clean_rawdata`, `ICLabel`, `firfilt`, `CleanLine`, `Picard`
+  (to use extended Infomax instead of Picard, set `thr.ica.algorithm` to
+  `'runica'` in `config/config_thresholds.m`)
 
 > EEGLAB is **not** bundled. Run `addpath('/path/to/eeglab'); eeglab nogui;`
 > first; the pipeline auto-detects EEGLAB's location.
@@ -34,14 +35,14 @@ run_pipeline_auto('/path/to/raw_edf');     % step1→step5, no human input
 All ICA components are decided by ICLabel and epochs are rejected by rule; no
 human intervention. Best for processing large batches quickly.
 
-### Mode B — manual confirmation (`run_pipeline_manual`, **used for the manuscript**)
+### Mode B — manual confirmation (`run_pipeline_manual`)
 
 ```matlab
 run_pipeline_manual('/path/to/raw_edf');   % machine runs heavy steps; human confirms
 ```
 
 The machine runs preprocessing and ICA, then **a human confirms two ambiguous
-decisions** — the workflow used for the paper:
+decisions**:
 
 | Confirmation point | Script | What you confirm |
 |--------------------|--------|------------------|
@@ -70,7 +71,7 @@ master_pipeline({'sub01'}, struct('start_from','step3','stop_after','step4'));
 | Step | File | What it does |
 |------|------|--------------|
 | 1 | `step1_preprocess.m` | Load EDF, standardize channels (strip -LE, T3/4/5/6→T7/8/P7/P8), apply 10-20 locations, band-pass 0.5–70 Hz, multi-metric bad-channel detection (correlation / flatline / line-noise / kurtosis, ≥2 triggers), spherical interpolation |
-| 2 | `step2_ica.m` | CleanLine 60 Hz (falls back to notch), rank-reduced ICA (Picard, falls back to runica), ICLabel classification |
+| 2 | `step2_ica.m` | CleanLine 60 Hz, rank-reduced ICA (Picard, or runica if set), ICLabel classification. A recording for which CleanLine or ICA fails is logged as failed; no other method is substituted |
 | 2b | `step2b_apply_ica.m` | Apply removal decisions (Eye ≥ 0.70 / Muscle ≥ 0.80), average reference, ICA over-correction QC |
 | 3 | `step3_epoch_reject.m` | 3 s epochs, three-layer rejection (autorej / amplitude 150 µV / jump 100 µV), sample 60 |
 | 4 | `step4_export_psd.m` | Welch PSD (Hamming, no overlap), averaged across epochs → `psd_<ID>.mat` |

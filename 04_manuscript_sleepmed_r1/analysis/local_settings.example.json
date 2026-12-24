@@ -2,6 +2,8 @@
   "excluded": [],
   "excluded_eligibility": [],
   "paths": {
-    "db": ""
+    "db": "",
+    "eeg_pipeline_root": "",
+    "hrv_raw": ""
   }
 }

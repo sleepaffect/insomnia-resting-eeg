@@ -3,10 +3,9 @@
 **English** | [中文](README.zh-TW.md)
 
 Stages 1–3 convert NeuroGuide EEG recordings to EDF, preprocess the recordings
-and extract spectral features. The repository contains code only. The *Sleep
-Medicine* manuscript's preprocessing, principal component analysis and
-clustering of the ISI items are in
-[`04_manuscript_sleepmed_r1/`](04_manuscript_sleepmed_r1/README.md).
+and extract spectral features. The repository contains code only. The
+preprocessing and the statistical analyses of the *Sleep Medicine* manuscript
+are in [`04_manuscript_sleepmed_r1/`](04_manuscript_sleepmed_r1/README.md).
 
 ---
 
@@ -39,7 +38,7 @@ See each stage's `README.md` for full detail.
 │   └── README.md
 ├── 02_preprocess_eeglab/     # MATLAB, preprocessing and PSD export
 │   ├── run_pipeline_auto.m       # fully automated entry
-│   ├── run_pipeline_manual.m     # human-in-the-loop entry (used for the manuscript)
+│   ├── run_pipeline_manual.m     # human-in-the-loop entry
 │   ├── master_pipeline.m         # orchestrator (step1 … step5)
 │   ├── step1_preprocess.m … step5_export_bandpower.m
 │   ├── review_ica_smart.m / review_epochs_smart.m   # manual confirmation
@@ -52,7 +51,7 @@ See each stage's `README.md` for full detail.
 │   └── README.md
 └── 04_manuscript_sleepmed_r1/   # study-specific code for the Sleep Medicine manuscript
     ├── matlab_pipeline_v2.3/     # preprocessing as run for the analysed data
-    ├── analysis/                 # PCA and clustering of the ISI items (Python)
+    ├── analysis/                 # statistical analyses (Python)
     └── README.md
 ```
 
@@ -74,7 +73,9 @@ pip install -r requirements.txt
 
 - MATLAB R2020a or newer.
 - [EEGLAB](https://sccn.ucsd.edu/eeglab/) (2021 or newer), installed separately and added to the MATLAB path.
-- EEGLAB plugins: `clean_rawdata`, `ICLabel`, `firfilt`; `Picard` optional (falls back to `runica`).
+- EEGLAB plugins: `clean_rawdata`, `ICLabel`, `firfilt`, `CleanLine`, `Picard`. To use
+  extended Infomax instead of Picard, set `thr.ica.algorithm = 'runica'` in
+  `config/config_thresholds.m`; the pipeline does not switch method by itself.
 - EEGLAB is **not** bundled here. Add it yourself (`addpath('/path/to/eeglab'); eeglab nogui;`); the pipeline auto-detects its location.
 
 ---
@@ -95,7 +96,7 @@ it, so keep epochs and filters from spanning it (see
 % 2) MATLAB preprocessing (inside an interactive MATLAB session)
 addpath('/path/to/eeglab');  eeglab nogui;
 cd 02_preprocess_eeglab
-run_pipeline_manual('/path/to/raw_edf')   % human-confirmed (manuscript mode)
+run_pipeline_manual('/path/to/raw_edf')   % human-confirmed
 % or run_pipeline_auto('/path/to/raw_edf') % fully automated
 ```
 
@@ -115,12 +116,16 @@ decisions are made:
 
 - **`run_pipeline_auto`** — every ICA component and epoch is decided
   automatically (ICLabel + rule-based rejection). Best for fast batch processing.
-- **`run_pipeline_manual`** *(used for the manuscript)* — the machine runs the
+- **`run_pipeline_manual`** — the machine runs the
   heavy steps, then a human confirms two ambiguous decisions: mid-confidence
   ICA components (`review_ica_smart`, showing topography / spectrum / activation)
   and epoch rejection for low-quality subjects (`review_epochs_smart`).
   High/low-confidence cases are auto-handled; human decisions are saved to
   `outputs/decisions/<ID>_ica_decisions.json` and reused on re-runs.
+
+The data in the *Sleep Medicine* manuscript were preprocessed with the version in
+`04_manuscript_sleepmed_r1/matlab_pipeline_v2.3`, run automatically with the same
+thresholds, and its output was then checked by eye.
 
 ---
 
@@ -171,19 +176,17 @@ pipeline.
 
 ---
 
-## Authorship, de-identification and AI assistance
+## Authorship and de-identification
 
-The authors developed the research pipeline. Claude (Anthropic) assisted with
-separating reusable code from the internal scripts and removing participant
-identifiers, participant-level filenames and local paths before release.
-Claude Opus 4.8 assisted with stages 01–03, and Claude Opus 5.5 assisted with
-`04_manuscript_sleepmed_r1/`. Identifiers and paths are read from private local
-settings or replaced with examples. The authors reviewed the de-identified code
-before its initial release.
+The authors designed the analyses, developed the code and are responsible for it.
+To avoid releasing participant data, the scripts were re-edited with Claude
+(Anthropic) before release to remove participant identifiers, participant-level
+filenames and local paths. Claude was also used for coding assistance.
+Identifiers and paths are read from private local settings or replaced with
+examples. The authors reviewed the de-identified code before its initial release.
 
-Codex (OpenAI) assisted with refactoring the Python PCA and clustering scripts.
-We reran the scripts and compared their numerical outputs with the previous
-version.
+The released analysis scripts were rerun from the exported spectra, and their
+output matches the results used in the manuscript.
 
 ---
 
@@ -193,13 +196,14 @@ The released code supports reproducibility of the EEG conversion, preprocessing,
 PSD extraction, and feature-generation workflow. Please cite the associated
 manuscript and this repository when reusing or adapting the code.
 
-Archived version used for the revised manuscript: v2.0.2,
-https://doi.org/10.5281/zenodo.24415381.
+Archived version for the first revision of the manuscript: v2.0.2,
+https://doi.org/10.5281/zenodo.24415381. The statistical analyses were added
+after that version and will be archived with the second revision (v2.1.0).
 
 **Suggested Data/Code Availability statement (for the manuscript):**
 
-> The de-identified and generalized analysis code used for EEG conversion,
-> preprocessing, PSD extraction, and feature generation is available at
+> The de-identified code for EEG conversion, preprocessing and spectral
+> extraction, and for the statistical analyses, is available at
 > https://github.com/sleepaffect/insomnia-resting-eeg. Raw EEG recordings,
 > participant-level clinical data, database files, and identifier mappings are
 > not publicly available because the ethics approval and participant consent for

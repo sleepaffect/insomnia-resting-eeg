@@ -1,4 +1,4 @@
-"""Merge the EEG and ISI data and split participants with insomnia symptoms into two severity groups."""
+"""Sample, severity groups and effect sizes shared by the analysis scripts."""
 
 from __future__ import annotations
 
@@ -8,7 +8,9 @@ from pathlib import Path
 
 warnings.filterwarnings("ignore")
 
+import numpy as np
 import pandas as pd
+from scipy import stats
 from sklearn.cluster import KMeans
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
@@ -22,12 +24,58 @@ F_S10_CH = AN / "S10_fooof_full" / "01_specparam_features.csv"
 F_S17 = AN / "S17_relative_power" / "01_relpower_subject.csv"
 
 OUTCOME = "beta_pw_BRAIN"  # primary outcome: periodic beta peak power (SpecParam), whole-scalp mean
+COV = "AGE + C(SEX) + EDU"
+COV_COLS = ["AGE", "SEX", "EDU"]
 MIDLINE = ["FZ", "CZ", "PZ"]
 # expected sizes, to catch a wrong exclusion list
 EXPECTED = {
     "submitted": dict(N=275, K2=[104, 61]),
     "audited": dict(N=271, K2=[102, 60]),
 }
+
+
+def hedges_g(a, b):
+    """Hedges' g of a versus b with its 95% CI. Returns g, lo, hi, n_a, n_b."""
+    a = np.asarray(a, float)
+    b = np.asarray(b, float)
+    a = a[~np.isnan(a)]
+    b = b[~np.isnan(b)]
+    n1, n2 = len(a), len(b)
+    if n1 < 2 or n2 < 2:
+        return np.nan, np.nan, np.nan, n1, n2
+    sp = np.sqrt(((n1 - 1) * a.var(ddof=1) + (n2 - 1) * b.var(ddof=1)) / (n1 + n2 - 2))
+    if sp == 0:
+        return np.nan, np.nan, np.nan, n1, n2
+    g = (a.mean() - b.mean()) / sp * (1 - 3 / (4 * (n1 + n2) - 9))
+    se = np.sqrt((n1 + n2) / (n1 * n2) + g**2 / (2 * (n1 + n2)))
+    return g, g - 1.96 * se, g + 1.96 * se, n1, n2
+
+
+def icc_a1(x, y):
+    """ICC(A,1): two-way random effects, absolute agreement, single measurement."""
+    d = np.column_stack([x, y])
+    n, k = d.shape
+    gm = d.mean()
+    msr = k * ((d.mean(1) - gm) ** 2).sum() / (n - 1)
+    msc = n * ((d.mean(0) - gm) ** 2).sum() / (k - 1)
+    mse = ((d - d.mean(1, keepdims=True) - d.mean(0, keepdims=True) + gm) ** 2).sum() / (
+        (n - 1) * (k - 1)
+    )
+    return (msr - mse) / (msr + (k - 1) * mse + k * (msc - mse) / n)
+
+
+def mwu_p(a, b):
+    a = pd.Series(a).dropna()
+    b = pd.Series(b).dropna()
+    if len(a) < 2 or len(b) < 2:
+        return np.nan
+    return float(stats.mannwhitneyu(a, b, alternative="two-sided").pvalue)
+
+
+def fmt_p(p):
+    if p is None or (isinstance(p, float) and np.isnan(p)):
+        return ""
+    return "<.001" if p < 0.001 else f"{p:.3f}".replace("0.", ".", 1)
 
 
 CLUSTER_INPUTS: dict = {}

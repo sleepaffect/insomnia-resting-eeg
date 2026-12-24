@@ -4,7 +4,7 @@
 
 第 1–3 階段將 NeuroGuide 腦波轉成 EDF，完成前處理後再擷取頻譜特徵。這裡只提供程式碼，受試者資料由研究團隊保管。
 
-*Sleep Medicine* 稿件使用的前處理，以及 ISI 題項的主成分分析與分群程式，見
+*Sleep Medicine* 稿件使用的前處理與統計分析程式，見
 [`04_manuscript_sleepmed_r1/`](04_manuscript_sleepmed_r1/README.md)。
 
 ---
@@ -38,7 +38,7 @@
 │   └── README.md
 ├── 02_preprocess_eeglab/     # MATLAB，前處理與匯出 PSD
 │   ├── run_pipeline_auto.m       # 全自動入口
-│   ├── run_pipeline_manual.m     # 人工確認入口（論文採用）
+│   ├── run_pipeline_manual.m     # 人工確認入口
 │   ├── master_pipeline.m         # 流程協調（step1 … step5）
 │   ├── step1 … step5、review_*_smart、config/、helpers/、chan_locs/
 │   └── README.md
@@ -66,7 +66,7 @@ pip install -r requirements.txt
 
 - MATLAB R2020a 以上
 - [EEGLAB](https://sccn.ucsd.edu/eeglab/)（2021+），需另外安裝並加入 path
-- plugins：`clean_rawdata`、`ICLabel`、`firfilt`；`Picard` 可選（沒有時自動回退 `runica`）
+- plugins：`clean_rawdata`、`ICLabel`、`firfilt`、`CleanLine`、`Picard`。要改用 extended Infomax，請在 `config/config_thresholds.m` 把 `thr.ica.algorithm` 設為 `'runica'`；流程不會自動換方法
 - 本 repo **不內含 EEGLAB**；請先 `addpath('/path/to/eeglab'); eeglab nogui;`，pipeline 會自動偵測位置
 
 ---
@@ -92,7 +92,7 @@ python 01_ng2edf/ng2edf.py --input /path/to/raw_ng --output /path/to/raw_edf
 % 2) MATLAB 前處理（互動式 MATLAB 中）
 addpath('/path/to/eeglab');  eeglab nogui;
 cd 02_preprocess_eeglab
-run_pipeline_manual('/path/to/raw_edf')   % 人工確認（論文模式）
+run_pipeline_manual('/path/to/raw_edf')   % 人工確認
 % 或 run_pipeline_auto('/path/to/raw_edf') % 全自動
 ```
 
@@ -109,7 +109,9 @@ python 03_features/compute_features.py \
 階段 2 提供兩個對等的一鍵入口，共用完全相同的 step1–step5 邏輯與參數，差別只在**模糊判斷**怎麼決定：
 
 - **`run_pipeline_auto`** — 所有 ICA 成分與 epoch 全自動決定（ICLabel + 規則拒絕），適合大批快速處理。
-- **`run_pipeline_manual`**（論文採用）— 機器跑完重步驟後，由人工確認兩處模糊判斷：中信心度的 ICA 成分（`review_ica_smart`，顯示 topoplot／頻譜／activation）與低品質個案的 epoch 拒絕（`review_epochs_smart`）。高/低信心自動處理；人工決定寫入 `outputs/decisions/<ID>_ica_decisions.json`，重跑沿用。
+- **`run_pipeline_manual`** — 機器跑完重步驟後，由人工確認兩處模糊判斷：中信心度的 ICA 成分（`review_ica_smart`，顯示 topoplot／頻譜／activation）與低品質個案的 epoch 拒絕（`review_epochs_smart`）。高/低信心自動處理；人工決定寫入 `outputs/decisions/<ID>_ica_decisions.json`，重跑沿用。
+
+*Sleep Medicine* 稿件的資料是用 `04_manuscript_sleepmed_r1/matlab_pipeline_v2.3` 以相同門檻全自動處理，輸出再由人目視檢查。
 
 ---
 
@@ -147,11 +149,11 @@ python 03_features/compute_features.py \
 
 ---
 
-## 程式來源、去識別化與 AI 協助
+## 作者與去識別化
 
-研究流程由作者開發。公開前使用 Claude（Anthropic）拆出可重用的程式，並移除受試者編號、個別檔名及本機路徑。第 01–03 階段使用 Claude Opus 4.8，`04_manuscript_sleepmed_r1/` 使用 Claude Opus 5.5。編號和路徑由本機設定檔讀取，或以範例值替代。作者在首次發布前核對了去識別化後的程式。
+分析由作者設計，程式由作者開發並負責。為避免受試者資料外洩，公開前使用 Claude（Anthropic）重新編修腳本，移除受試者編號、個別檔名和本機路徑；過程中也使用 Claude 協助程式編寫。編號和路徑由本機設定檔讀取，或以範例值替代。作者在首次發布前核對了去識別化後的程式。
 
-Codex（OpenAI）協助整理公開版的 Python 主成分分析與分群程式。整理後重跑腳本，並與上一版比對數值輸出。
+公開的分析腳本已從頻譜重跑一次，輸出和稿件使用的結果相同。
 
 ---
 
@@ -159,11 +161,11 @@ Codex（OpenAI）協助整理公開版的 Python 主成分分析與分群程式�
 
 重複使用或修改這套腦波轉檔、前處理與頻譜分析程式時，請引用相關論文及本程式庫。
 
-修訂稿使用的封存版本：v2.0.2，https://doi.org/10.5281/zenodo.24415381。
+第一次修訂稿的封存版本：v2.0.2，https://doi.org/10.5281/zenodo.24415381。統計分析程式是在該版之後加入，將隨第二次修訂封存為 v2.1.0。
 
 **建議的資料/程式碼可用性聲明（針對稿件）：**
 
-> 用於腦電圖轉換、預處理、功率譜密度提取和特徵生成的去識別化和通用化分析程式碼可在 https://github.com/sleepaffect/insomnia-resting-eeg 取得。原始腦電圖記錄、參與者層面的臨床數據、資料庫文件和識別碼映射均不公開，因為本研究的倫理審批和參與者知情同意書並未包含參與者層面數據的公開共享，且這些數據受機構隱私限制。
+> 腦波轉檔、前處理、頻譜擷取與統計分析的去識別化程式碼可在 https://github.com/sleepaffect/insomnia-resting-eeg 取得。原始腦波記錄、個別參與者的臨床資料、資料庫檔案與編號對照表不公開，因為本研究的倫理審查與知情同意未包含個體層級資料的公開分享，且這些資料受機構隱私規定限制。
 
 ---
 

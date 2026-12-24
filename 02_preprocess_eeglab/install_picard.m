@@ -2,7 +2,7 @@
 %
 % Requires EEGLAB to already be on the MATLAB path:
 %     addpath('/path/to/eeglab'); eeglab nogui;
-% Picard is optional — step2_ica falls back to runica if it is unavailable.
+% step2_ica needs Picard unless thr.ica.algorithm is set to 'runica' in config_thresholds.m.
 
 eeglab_m = which('eeglab');
 if isempty(eeglab_m)

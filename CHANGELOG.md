@@ -2,6 +2,34 @@
 
 All notable changes to this repository are listed here.
 
+## [Unreleased]
+
+To be released as 2.1.0 with the second revision of the *Sleep Medicine* manuscript.
+
+### Added
+- `04_manuscript_sleepmed_r1/analysis/`: the statistical analyses reported in the
+  manuscript and its supplement: spectral parameterisation and band power, symptom
+  dimensions, group contrasts, the form of the severity association, frequency-wise
+  and electrode-wise comparisons, sensitivity analyses for muscle activity,
+  preprocessing and vigilance, and heart rate variability. The README lists what each
+  script does and where its results are reported. No participant data are included.
+
+### Changed
+- README files: the manual mode of stage 2 is no longer described as the one used for
+  the manuscript. The data were preprocessed automatically with
+  `04_manuscript_sleepmed_r1/matlab_pipeline_v2.3` and the output was checked by eye.
+- README (EN, zh-TW): the authorship section was rewritten.
+
+### Fixed
+- `02_preprocess_eeglab/step2_ica.m`: PICARD was called with the option `interupt`,
+  which it does not accept, so the step failed and switched to extended Infomax. The
+  option is now passed to `runica` only.
+- `02_preprocess_eeglab/step2_ica.m`: CleanLine's helper functions are added to the
+  path before the call; without them the step switched to a notch filter.
+- `02_preprocess_eeglab/step2_ica.m`: when CleanLine or ICA fails, the recording is
+  logged as failed instead of being processed with another method. The copy used for
+  the manuscript (`matlab_pipeline_v2.3`) already had these three changes.
+
 ## [2.0.2] - 2026-11-21
 
 ### Changed

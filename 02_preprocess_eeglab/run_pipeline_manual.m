@@ -7,9 +7,9 @@ function run_pipeline_manual(raw_edf_dir, overwrite)
 %                          (high/low confidence are auto-handled)
 %   - review_epochs_smart: review epoch rejection for low-quality subjects
 %
-% This is the mode used for the manuscript: the machine runs the heavy
-% steps, then a human confirms the ambiguous ICA components and epochs.
-% Run this in an INTERACTIVE MATLAB session (it prompts for keypresses).
+% The machine runs the heavy steps, then a human confirms the ambiguous ICA
+% components and epochs. Run this in an INTERACTIVE MATLAB session (it
+% prompts for keypresses).
 %
 % USAGE
 %   run_pipeline_manual()

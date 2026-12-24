@@ -25,7 +25,7 @@ thr.badch.line_noise_snr_db  = 10;      % 60Hz peak SNR(dB) > 10
 thr.badch.kurtosis_robust_z  = 5;       % channel kurtosis robust z
 
 % ── ICA ──
-thr.ica.algorithm    = 'picard';   % 'picard'(SOTA,已裝 v2.0)或 'runica'(備援)
+thr.ica.algorithm    = 'picard';   % 'picard' 或 'runica'；沒裝或出錯時不會自動換另一種
 thr.ica.extended     = 1;          % runica 用(picard 不接此參數)
 thr.ica.picard_mode  = 'standard'; % picard 用('standard' 或 'ortho')
 thr.ica.picard_maxiter = 500;

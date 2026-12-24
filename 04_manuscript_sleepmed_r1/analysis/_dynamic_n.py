@@ -59,7 +59,7 @@ _cache = {}
 def _build_labels(sample: str | None = None) -> pd.DataFrame:
     if not S17_RELPOWER_CSV.exists():
         raise FileNotFoundError(
-            f"_dynamic_n: {S17_RELPOWER_CSV} not found.\nPut the relative band-power table there first."
+            f"_dynamic_n: {S17_RELPOWER_CSV} not found.\nRun task_f_recompute_relpower.py first."
         )
     rel = pd.read_csv(S17_RELPOWER_CSV)[["subject"]].drop_duplicates()
 

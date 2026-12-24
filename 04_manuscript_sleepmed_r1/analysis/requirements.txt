@@ -1,6 +1,11 @@
 # Versions used for the analyses in the revised manuscript (Python 3.12).
 numpy==2.2.6
 pandas==2.3.3
+scipy==1.16.3
 scikit-learn==1.8.0
+statsmodels==0.14.6
+patsy==1.0.2
+fooof==1.1.1
+neurokit2==0.2.12
 stepmix==3.0.0
 tabulate==0.10.0

@@ -10,8 +10,8 @@
 
 - MATLAB R2020a 或更新版本
 - [EEGLAB](https://sccn.ucsd.edu/eeglab/)（2021+），已安裝並加入 MATLAB 路徑
-- EEGLAB 外掛：`clean_rawdata`、`ICLabel`、`firfilt`；`Picard` 為選用
-  （無法使用時改用 `runica`）
+- EEGLAB 外掛：`clean_rawdata`、`ICLabel`、`firfilt`、`CleanLine`、`Picard`
+  （要改用 extended Infomax，請在 `config/config_thresholds.m` 把 `thr.ica.algorithm` 設為 `'runica'`）
 
 > **未**隨附 EEGLAB。請先執行 `addpath('/path/to/eeglab'); eeglab nogui;`；
 > 流程會自動偵測 EEGLAB 的位置。
@@ -34,14 +34,14 @@ run_pipeline_auto('/path/to/raw_edf');     % step1→step5, no human input
 所有 ICA 成分均由 ICLabel 判定，分段則依規則剔除；無需
 人工介入。最適合快速處理大量資料。
 
-### 模式 B — 人工確認（`run_pipeline_manual`，**論文採用此模式**）
+### 模式 B — 人工確認（`run_pipeline_manual`）
 
 ```matlab
 run_pipeline_manual('/path/to/raw_edf');   % machine runs heavy steps; human confirms
 ```
 
 電腦執行前處理與 ICA，接著**由人工確認兩項有歧義的
-判定** — 此為論文採用的工作流程：
+判定**：
 
 | 確認項目 | 腳本 | 確認內容 |
 |--------------------|--------|------------------|
@@ -70,7 +70,7 @@ master_pipeline({'sub01'}, struct('start_from','step3','stop_after','step4'));
 | 步驟 | 檔案 | 執行內容 |
 |------|------|--------------|
 | 1 | `step1_preprocess.m` | 載入 EDF、標準化通道（移除 -LE、T3/4/5/6→T7/8/P7/P8）、套用 10-20 位置、0.5–70 Hz 帶通濾波、多指標不良通道偵測（相關性／平坦訊號／電源雜訊／峰度，≥2 項觸發）、球面插值 |
-| 2 | `step2_ica.m` | CleanLine 60 Hz（無法使用時改用陷波濾波）、降秩 ICA（Picard，無法使用時改用 runica）、ICLabel 分類 |
+| 2 | `step2_ica.m` | CleanLine 60 Hz、降秩 ICA（Picard，或設定為 runica）、ICLabel 分類。CleanLine 或 ICA 失敗的記錄會記為失敗，不會改用其他方法 |
 | 2b | `step2b_apply_ica.m` | 套用移除判定（Eye ≥ 0.70 / Muscle ≥ 0.80）、平均參考、ICA 過度校正品質管制 |
 | 3 | `step3_epoch_reject.m` | 3 s 分段、三層剔除（autorej／振幅 150 µV／跳變 100 µV）、抽取 60 個分段 |
 | 4 | `step4_export_psd.m` | Welch PSD（Hamming，無重疊），跨分段取平均 → `psd_<ID>.mat` |
