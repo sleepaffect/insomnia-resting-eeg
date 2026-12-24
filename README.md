@@ -196,9 +196,8 @@ The released code supports reproducibility of the EEG conversion, preprocessing,
 PSD extraction, and feature-generation workflow. Please cite the associated
 manuscript and this repository when reusing or adapting the code.
 
-Archived version for the first revision of the manuscript: v2.0.2,
-https://doi.org/10.5281/zenodo.24415381. The statistical analyses were added
-after that version and will be archived with the second revision (v2.1.0).
+The version used for the second manuscript revision is v2.1.0 (https://doi.org/10.5281/zenodo.25590462).
+The version for the first revision is v2.0.2 (https://doi.org/10.5281/zenodo.24415381).
 
 **Suggested Data/Code Availability statement (for the manuscript):**
 

@@ -1,12 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite both the associated manuscript and this repository."
-title: "insomnia-resting-eeg: Resting-state EEG pipeline and principal component analysis and clustering of insomnia symptoms"
+title: "insomnia-resting-eeg: Resting-state EEG pipeline (NeuroGuide .ng to EDF, EEGLAB preprocessing, band power and FOOOF features) and statistical analyses of insomnia severity and waking periodic beta activity"
 abstract: >-
-  De-identified research code for the EEG conversion, preprocessing, PSD
-  extraction and periodic/aperiodic (FOOOF) feature-generation workflow, and
-  for the principal component analysis and clustering of Insomnia Severity
-  Index items used in the associated manuscript. No participant data are
-  included.
+  De-identified research code for resting-state EEG conversion, preprocessing,
+  spectral extraction and periodic/aperiodic FOOOF features. It includes the
+  principal component analysis and clustering of Insomnia Severity Index items
+  and the statistical analyses of insomnia severity and waking periodic beta
+  activity reported in the second revision of the associated manuscript.
+  No participant data are included.
 type: software
 authors:
   - name: "Sleep and Affective Science Lab, Division of Clinical Psychology, Department of Psychology, Asia University"
@@ -22,6 +23,6 @@ keywords:
   - aperiodic
   - preprocessing
   - NeuroGuide
-version: "2.0.2"
-doi: "10.5281/zenodo.24415381"
-date-released: "2026-11-21"
+version: "2.1.0"
+doi: "10.5281/zenodo.25590462"
+date-released: "2026-12-24"
